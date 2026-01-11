@@ -41,4 +41,29 @@ public class Ex3Main {
         ex3.end(-1);
     }
     public static Character getCMD() {return _cmd;}
+
 }
+/// class mygame
+/**
+ * prinate map board
+ * private index pm = new index 5,4
+ * getBoard
+ * getPosition
+ * getGhost
+ * move(int dir){
+ *     index2d new pos = pos +=dir
+ *     if board [newpos] != blue{
+ *     pos = newpos
+ *     if pink = pinkcount --
+ *     if green = greencount --
+ *
+ *     board[pos] = black
+ *
+ *     drawMap(dt)
+ *
+ *     }
+ *
+ *
+ * }
+ *
+ */

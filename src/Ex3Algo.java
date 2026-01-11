@@ -5,8 +5,6 @@ import exe.ex3.game.PacmanGame;
 
 import java.awt.*;
 
-import static java.awt.Color.blue;
-
 /**
  * This is the major algorithmic class for Ex3 - the PacMan game:
  *
@@ -14,6 +12,11 @@ import static java.awt.Color.blue;
  * Your task is to implement (here) your PacMan algorithm.
  */
 public class Ex3Algo implements PacManAlgo{
+    int ans = 0; int pinkState = 1;  int monsterState = 2; int greenState = 3;
+    int blue = Game.getIntColor(Color.BLUE, 0);
+//    int pink = Game.getIntColor(Color.PINK, 0);
+    int black = Game.getIntColor(Color.BLACK, 0);
+//    int green = Game.getIntColor(Color.GREEN, 0);
 	private int _count;
 	public Ex3Algo() {_count=0;}
 	@Override
@@ -28,45 +31,40 @@ public class Ex3Algo implements PacManAlgo{
 	 * This ia the main method - that you should design, implement and test.
 	 */
 	public int move(PacmanGame game) {
-        if (_count == 0 || _count == 300) {
-            int code = 0;
-            int[][] board = game.getGame(0);
-            printBoard(board);
-            int blue = Game.getIntColor(Color.BLUE, code);
-            int pink = Game.getIntColor(Color.PINK, code);
-            int black = Game.getIntColor(Color.BLACK, code);
-            int green = Game.getIntColor(Color.GREEN, code);
-            System.out.println("Blue=" + blue + ", Pink=" + pink + ", Black=" + black + ", Green=" + green);
-            String pos = game.getPos(code).toString();
-            System.out.println("Pacman coordinate: " + pos);
-            GhostCL[] ghosts = game.getGhosts(code);
-            ghosts[2].getPos(0).toString();
-            String[] g = pos.split(",");
-            int Gx = Integer.parseInt(g[0]);
-            int Gy = Integer.parseInt(g[1]);
-            printGhosts(ghosts);
-            int up = Game.UP, left = Game.LEFT, down = Game.DOWN, right = Game.RIGHT;
-        }
         int wallColor = 1; // Blue
         int foodColor = 3; // Pink
         int[][] board = game.getGame(0);
+        GhostCL [] gs = game.getGhosts(0);
         String pos = game.getPos(0).toString();
         String[] p = pos.split(",");
         int x = Integer.parseInt(p[0]);
         int y = Integer.parseInt(p[1]);
-        Index2D p1 = new Index2D(x,y);
+        Index2D p1 = new Index2D(x, y);
         Map2D m = new Map(board);
         Map2D Dis = m.allDistance(p1, wallColor);
-        Map2D Dis2 = m.allDistance(p1,10);
-        Pixel2D closestPink = closestPink(m, Dis);
-        if (closestPink != null) {
-            return nextMove(p1, closestPink, m, wallColor);
+        Map2D Dis2 = m.allDistance(p1, 10);
+
+        int state = getState(p1,m,Dis, wallColor, gs);
+        if (state == monsterState) {
+            Pixel2D closestM = closestGhost(p1,gs,m,wallColor);
+            if (closestM != null) {
+                return RunAway(p1, closestM, m, wallColor);
+            }
         }
-
-
-		_count++;
+        if (state == pinkState) {
+            Pixel2D closestPink = closestPink(m, Dis);
+            if (closestPink != null) {
+                return nextMove(p1, closestPink, m, wallColor);
+            }
+        }
+        if (state == greenState) {
+            Pixel2D closestgreen = closestGreen(m, Dis);
+            if (closestgreen != null) {
+                return nextMove(p1, closestgreen, m, wallColor);
+            }
+        }
 		int dir = randomDir();
-		return dir;
+		return pinkState ;
 	}
 
     public static Pixel2D closestPink (Map2D m, Map2D Dis) {
@@ -141,16 +139,53 @@ public class Ex3Algo implements PacManAlgo{
         }
         return ans2;
     }
-    public static Pixel2D runAway (Pixel2D pos,Pixel2D ghostPos, Map2D map, int wallColor) {
-        Pixel2D ans2 = null;
-        wallColor = 1;
-        Pixel2D[] t = map.shortestPath(pos,ghostPos, wallColor);
-        int [] n = new int[4];
-        int [] dirs = {Game.UP, Game.DOWN, Game.LEFT, Game.RIGHT};
-        for (int dir : dirs){
+    public static int RunAway (Pixel2D pos,Pixel2D ghostPos, Map2D map, int wallColor) {
+        int ans2 = 0;
+        int UP = Game.UP, LEFT = Game.LEFT, DOWN = Game.DOWN, RIGHT = Game.RIGHT;
 
+        Map2D Dis = map.allDistance(ghostPos, wallColor);
+        int x =  Dis.getPixel(pos.getX(), pos.getY());
+
+        if (Dis.getPixel(pos.getX(), pos.getY())< Dis.getPixel(pos.getX(), pos.getY()+1)) {
+            return UP;} //new Index2D(pos.getX(),pos.getY()+1);};//x<upN : UP
+
+        if (Dis.getPixel(pos.getX(), pos.getY()) < Dis.getPixel(pos.getX(), pos.getY()-1)) {
+            return DOWN;} // new Index2D(pos.getX(), pos.getY()-1);} ;// x<downN : DOWN
+
+        if (Dis.getPixel(pos.getX(), pos.getY()) < Dis.getPixel(pos.getX()+1, pos.getY())) {
+            return RIGHT;}//new Index2D(pos.getX()+1, pos.getY());} // x<rightN : RIGHT
+
+            if (Dis.getPixel(pos.getX(), pos.getY()) < Dis.getPixel(pos.getX() - 1, pos.getY())) {
+                return LEFT;}// new Index2D(pos.getX()-1, pos.getY());} // x<leftN : LEFT
+
+                return ans2;
+            }
+    public int getState (Pixel2D pos, Map2D map,Map2D Dis, int wallColor, GhostCL [] ghosts) {
+        Pixel2D g = closestGhost(pos, ghosts, map, wallColor);
+        Pixel2D []  pathToMonster = map.shortestPath(pos, g, wallColor);
+        Pixel2D t = closestGreen(map, Dis);
+        Pixel2D[] pathToGreen;
+        try {
+            pathToGreen = map.shortestPath(pos, t, wallColor);
         }
+        catch (Exception e) {
+            return pinkState;
+        }
+
+        if (pathToMonster.length < 4 && ghosts[0].remainTimeAsEatable(0) < 1) {
+            if(pathToGreen.length < pathToMonster.length) {
+                if (t != null) {
+                    if (pathToGreen.length > 1) {
+                        return greenState;
+                    }
+                }
+            }
+            return monsterState;
+        }
+        return pinkState;
     }
+
+
 	private static void printBoard(int[][] b) {
 		for(int y =0;y<b[0].length;y++){
 			for(int x =0;x<b.length;x++){
