@@ -14,14 +14,33 @@ import java.awt.*;
 public class Ex3Algo implements PacManAlgo{
     int ans = 0; int pinkState = 1;  int monsterState = 2; int greenState = 3;
     int blue = Game.getIntColor(Color.BLUE, 0);
-//    int pink = Game.getIntColor(Color.PINK, 0);
+    int pink = Game.getIntColor(Color.PINK, 0);
     int black = Game.getIntColor(Color.BLACK, 0);
-//    int green = Game.getIntColor(Color.GREEN, 0);
+    int green = Game.getIntColor(Color.GREEN, 0);
 	private int _count;
 	public Ex3Algo() {_count=0;}
-	@Override
 	/**
-	 *  Add a short description for the algorithm as a String.
+	 *  in this algo there are 3 states:
+     *  pinkState - pacman go to the closest pink
+     *  greenState - pacman go to the closest green
+     *  monsterState - run away from ghosts
+     *
+     *  step 1: check current state by calculating : self location,distances from ghosts.
+     *
+     *  step 2:
+     *  if state is "monsterState" :
+     *     find where the closest ghost
+     *          run away from it.
+     *
+     * if state is "pinkState" :
+     *    find the closest pink
+     *        go for pink
+     *
+     * if state is "greenState" :
+     *     find the closest green
+     *         go for green
+     *
+     * else : go for pink
 	 */
 	public String getInfo() {
 		return null;
@@ -67,6 +86,13 @@ public class Ex3Algo implements PacManAlgo{
 		return pinkState ;
 	}
 
+    /**
+     *
+     * this method gets distance map and game map and return the index (x,y) of the closest pink
+     * @param m
+     * @param Dis
+     * @return Pixel2D
+     */
     public static Pixel2D closestPink (Map2D m, Map2D Dis) {
         int foodColor = 3;
         Pixel2D ans = null;
@@ -84,6 +110,13 @@ public class Ex3Algo implements PacManAlgo{
         }
         return ans;
     }
+
+    /**
+     * this method gets distance map and game map and return the index (x,y) of the closest green
+     * @param m
+     * @param Dis
+     * @return  Pixel2D
+     */
     public static Pixel2D closestGreen (Map2D m, Map2D Dis) {
         int goodPoints = 5;
         Pixel2D ans = null;
@@ -101,6 +134,17 @@ public class Ex3Algo implements PacManAlgo{
         }
         return ans;
     }
+
+    /**
+     * this method works on cyclic map.
+     * it calculates the next move of the pacman by given pacman position, target, map, and wallcolor.
+     * it returns one of 4 directions: UP, DOWN, RIGHT, LEFT.
+     * @param pos
+     * @param target
+     * @param map
+     * @param wallColor
+     * @return int (dir)
+     */
     private static int nextMove(Pixel2D pos, Pixel2D target, Map2D map, int wallColor) {
         int UP = Game.UP, LEFT = Game.LEFT, DOWN = Game.DOWN, RIGHT = Game.RIGHT;
         wallColor = 1;
@@ -122,6 +166,15 @@ public class Ex3Algo implements PacManAlgo{
 
         return randomDir();
     }
+
+    /**
+     * this method
+     * @param pos
+     * @param ghosts
+     * @param map
+     * @param wallColor
+     * @return
+     */
     public static Pixel2D closestGhost(Pixel2D pos,  GhostCL [] ghosts, Map2D map, int wallColor) {
         Pixel2D ans2 = null;
         int minPathLength = Integer.MAX_VALUE;
