@@ -168,12 +168,13 @@ public class Ex3Algo implements PacManAlgo{
     }
 
     /**
-     * this method
+     * this method gets pacman position, ghosts, map
+     * return the index (x,y) of the closest ghost.
      * @param pos
      * @param ghosts
      * @param map
      * @param wallColor
-     * @return
+     * @return Pixel2D
      */
     public static Pixel2D closestGhost(Pixel2D pos,  GhostCL [] ghosts, Map2D map, int wallColor) {
         Pixel2D ans2 = null;
@@ -192,6 +193,16 @@ public class Ex3Algo implements PacManAlgo{
         }
         return ans2;
     }
+
+    /**
+     * this method gets pacman position, ghosts and map.
+     * returns direction that makes the distance from the ghost bigger.
+     * @param pos
+     * @param ghostPos
+     * @param map
+     * @param wallColor
+     * @return int direction
+     */
     public static int RunAway (Pixel2D pos,Pixel2D ghostPos, Map2D map, int wallColor) {
         int ans2 = 0;
         int UP = Game.UP, LEFT = Game.LEFT, DOWN = Game.DOWN, RIGHT = Game.RIGHT;
@@ -213,6 +224,18 @@ public class Ex3Algo implements PacManAlgo{
 
                 return ans2;
             }
+
+    /**
+     * this method check the pacman state.
+     * 3 options: pinkState, greenState, monsterState.
+     * return current state
+     * @param pos
+     * @param map
+     * @param Dis
+     * @param wallColor
+     * @param ghosts
+     * @return int state.
+     */
     public int getState (Pixel2D pos, Map2D map,Map2D Dis, int wallColor, GhostCL [] ghosts) {
         Pixel2D g = closestGhost(pos, ghosts, map, wallColor);
         Pixel2D []  pathToMonster = map.shortestPath(pos, g, wallColor);
