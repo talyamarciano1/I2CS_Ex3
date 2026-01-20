@@ -25,9 +25,8 @@ public class Ex3Algo implements PacManAlgo{
      *  greenState - pacman go to the closest green
      *  monsterState - run away from ghosts
      *
-     *  step 1: check current state by calculating : self location,distances from ghosts.
+     * check current state by calculating : self location,distances from ghosts.
      *
-     *  step 2:
      *  if state is "monsterState" :
      *     find where the closest ghost
      *          run away from it.
